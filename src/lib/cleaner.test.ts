@@ -101,6 +101,7 @@ describe('End-to-end WRI shapefile cleaning & dual verification', () => {
     expect(ids).toContain('nested-folders');
     expect(ids).toContain('macos-junk');
     expect(ids).toContain('extra-sidecars');
+    expect(ids).toContain('missing-spatial-index');
 
     expect(result.verification.wriV1Passed).toBe(true);
     expect(result.verification.wriV2Passed).toBe(true);
@@ -112,7 +113,21 @@ describe('End-to-end WRI shapefile cleaning & dual verification', () => {
       `${result.outputStem}.dbf`,
       `${result.outputStem}.prj`,
       `${result.outputStem}.cpg`,
+      `${result.outputStem}.sbn`,
+      `${result.outputStem}.sbx`,
     ]);
+
+    // Verify SBN/SBX binary headers match ArcGIS Pro specification (9994, -400, 132B/116B for 1 feature)
+    const outZip = await JSZip.loadAsync(result.zipUint8);
+    const sbn = await outZip.file(`${result.outputStem}.sbn`)!.async('uint8array');
+    const sbx = await outZip.file(`${result.outputStem}.sbx`)!.async('uint8array');
+    expect(sbn.byteLength).toBe(132);
+    expect(sbx.byteLength).toBe(116);
+    const sbnView = new DataView(sbn.buffer, sbn.byteOffset, sbn.byteLength);
+    expect(sbnView.getInt32(0, false)).toBe(9994);
+    expect(sbnView.getInt32(4, false)).toBe(-400);
+    expect(sbnView.getInt32(24, false)).toBe(66);
+    expect(sbnView.getInt32(28, false)).toBe(1);
   });
 
   it('merges multiple polygon features into a single multipart feature and repairs self-intersections', async () => {

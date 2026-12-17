@@ -67,6 +67,7 @@ const SHAPE_TYPE_NAMES: Record<number, string> = {
 };
 
 const CORE_SHP_EXTS = new Set(['shp', 'shx', 'dbf', 'prj', 'cpg']);
+const ALLOWED_SIDECAR_EXTS = new Set(['shp', 'shx', 'dbf', 'prj', 'cpg', 'sbn', 'sbx']);
 
 function splitShapefileEntryName(fullPath: string): { folder: string; stem: string; ext: string } | null {
   const normalized = fullPath.replace(/\\/g, '/');
@@ -139,7 +140,7 @@ export async function inspectZipBuffer(buffer: ArrayBuffer, archiveName: string)
 
     const { folder, stem, ext } = parsed;
 
-    if (!CORE_SHP_EXTS.has(ext)) {
+    if (!ALLOWED_SIDECAR_EXTS.has(ext)) {
       extraSidecarFiles.push(entryPath);
     }
 

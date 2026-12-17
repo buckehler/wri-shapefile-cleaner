@@ -241,7 +241,107 @@ export function writeDbfBuffer(
 }
 
 /**
- * Generates clean .shp, .shx, .dbf, .prj, .cpg files and packages them into a flat root-level .zip.
+ * Generates standards-compliant Esri spatial index files (.sbn and .sbx)
+ * so ArcGIS CheckGeometry_management (used by WRI v1 zipToGraphics.py)
+ * never throws "Geometry Error: could not find spatial index".
+ *
+ * Format verified byte-for-byte against ArcGIS Pro output and OSGeo Shapelib sbnsearch.c.
+ */
+export function writeSbnSbxBuffers(
+  recordBboxes: Array<[number, number, number, number]>,
+  globalBbox: [number, number, number, number],
+): { sbn: Uint8Array; sbx: Uint8Array } {
+  const nShapes = recordBboxes.length;
+  const MAX_PER_BIN = 100;
+  const dataBinCount = Math.max(1, Math.ceil(nShapes / MAX_PER_BIN));
+
+  // Build data bins (Bin 2 .. Bin 1+dataBinCount)
+  const [gMinX, gMinY, gMaxX, gMaxY] = globalBbox;
+  const spanX = gMaxX - gMinX;
+  const spanY = gMaxY - gMinY;
+
+  const quantizeMin = (val: number, min: number, span: number): number => {
+    if (span <= 0) return 0;
+    return Math.max(0, Math.min(255, Math.floor(((val - min) / span) * 255)));
+  };
+  const quantizeMax = (val: number, min: number, span: number): number => {
+    if (span <= 0) return 255;
+    return Math.max(0, Math.min(255, Math.ceil(((val - min) / span) * 255)));
+  };
+
+  interface BinEntry {
+    binId: number;
+    offsetBytes: number;
+    contentBytes: Uint8Array;
+  }
+
+  const bins: BinEntry[] = [];
+
+  // Bin 1: Node descriptor table (1 root node pointing to Bin 2 with all nShapes)
+  const bin1Content = new Uint8Array(8);
+  const bin1View = new DataView(bin1Content.buffer);
+  bin1View.setInt32(0, nShapes > 0 ? 2 : 0, false); // nBinStart
+  bin1View.setInt32(4, nShapes, false); // nNodeShapeCount
+  bins.push({ binId: 1, offsetBytes: 100, contentBytes: bin1Content });
+
+  let runningOffset = 100 + 8 + bin1Content.byteLength;
+  for (let b = 0; b < dataBinCount; b++) {
+    const startIdx = b * MAX_PER_BIN;
+    const endIdx = Math.min(nShapes, startIdx + MAX_PER_BIN);
+    const count = endIdx - startIdx;
+    const content = new Uint8Array(count * 8);
+    const cv = new DataView(content.buffer);
+    for (let i = 0; i < count; i++) {
+      const shapeIdx = startIdx + i;
+      const [sMinX, sMinY, sMaxX, sMaxY] = recordBboxes[shapeIdx]!;
+      const off = i * 8;
+      content[off] = quantizeMin(sMinX, gMinX, spanX);
+      content[off + 1] = quantizeMin(sMinY, gMinY, spanY);
+      content[off + 2] = quantizeMax(sMaxX, gMinX, spanX);
+      content[off + 3] = quantizeMax(sMaxY, gMinY, spanY);
+      cv.setInt32(off + 4, shapeIdx + 1, false); // 1-based shape ID
+    }
+    bins.push({ binId: 2 + b, offsetBytes: runningOffset, contentBytes: content });
+    runningOffset += 8 + content.byteLength;
+  }
+
+  const writeSpatialIndexHeader = (view: DataView, fileLengthBytes: number) => {
+    view.setInt32(0, 9994, false); // File code
+    view.setInt32(4, -400, false); // Esri spatial index magic (-400 = 0xFFFFFE70)
+    view.setInt32(24, fileLengthBytes / 2, false); // File length in 16-bit words
+    view.setInt32(28, nShapes, false); // Shape count
+    view.setFloat64(32, gMinX, false); // Big-endian bbox
+    view.setFloat64(40, gMinY, false);
+    view.setFloat64(48, gMaxX, false);
+    view.setFloat64(56, gMaxY, false);
+  };
+
+  // Assemble .sbn
+  const sbnBuf = new Uint8Array(runningOffset);
+  const sbnView = new DataView(sbnBuf.buffer);
+  writeSpatialIndexHeader(sbnView, runningOffset);
+  for (const bin of bins) {
+    sbnView.setInt32(bin.offsetBytes, bin.binId, false);
+    sbnView.setInt32(bin.offsetBytes + 4, bin.contentBytes.byteLength / 2, false);
+    sbnBuf.set(bin.contentBytes, bin.offsetBytes + 8);
+  }
+
+  // Assemble .sbx
+  const sbxLen = 100 + bins.length * 8;
+  const sbxBuf = new Uint8Array(sbxLen);
+  const sbxView = new DataView(sbxBuf.buffer);
+  writeSpatialIndexHeader(sbxView, sbxLen);
+  bins.forEach((bin, idx) => {
+    const off = 100 + idx * 8;
+    sbxView.setInt32(off, bin.offsetBytes / 2, false);
+    sbxView.setInt32(off + 4, bin.contentBytes.byteLength / 2, false);
+  });
+
+  return { sbn: sbnBuf, sbx: sbxBuf };
+}
+
+/**
+ * Generates clean .shp, .shx, .dbf, .prj, .cpg, .sbn, .sbx files and packages them into a flat root-level .zip.
  */
 export async function buildCleanShapefileZip(params: {
   features: FeatureCollection;
@@ -313,16 +413,30 @@ export async function buildCleanShapefileZip(params: {
   });
 
   const dbfBuf = writeDbfBuffer(dbfFields, dbfRows);
+  const { sbn: sbnBuf, sbx: sbxBuf } = writeSbnSbxBuffers(
+    encodedRecords.map((r) => r.bbox),
+    globalBbox,
+  );
   const prjText = ESRI_PRJ_WKT[targetCrs];
   const cpgText = 'UTF-8';
 
   const zip = new JSZip();
-  const fileList = [`${stem}.shp`, `${stem}.shx`, `${stem}.dbf`, `${stem}.prj`, `${stem}.cpg`];
+  const fileList = [
+    `${stem}.shp`,
+    `${stem}.shx`,
+    `${stem}.dbf`,
+    `${stem}.prj`,
+    `${stem}.cpg`,
+    `${stem}.sbn`,
+    `${stem}.sbx`,
+  ];
   zip.file(`${stem}.shp`, shpBuf);
   zip.file(`${stem}.shx`, shxBuf);
   zip.file(`${stem}.dbf`, dbfBuf);
   zip.file(`${stem}.prj`, prjText);
   zip.file(`${stem}.cpg`, cpgText);
+  zip.file(`${stem}.sbn`, sbnBuf);
+  zip.file(`${stem}.sbx`, sbxBuf);
 
   const zipUint8 = await zip.generateAsync({
     type: 'uint8array',

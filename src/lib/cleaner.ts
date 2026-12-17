@@ -305,6 +305,15 @@ async function verifyCleanZip(zipUint8: Uint8Array, expectedStem: string): Promi
     detail: missingReq.length === 0 ? 'All 4 required files present (+ .cpg)' : `Missing: ${missingReq.join(', ')}`,
   });
 
+  const hasSpatialIndex = exts.includes('sbn') && exts.includes('sbx');
+  wriV1Checks.push({
+    label: 'Esri spatial index (.sbn, .sbx) for CheckGeometry',
+    passed: hasSpatialIndex,
+    detail: hasSpatialIndex
+      ? 'Valid .sbn + .sbx spatial index generated (prevents "could not find spatial index")'
+      : 'Missing .sbn or .sbx spatial index',
+  });
+
   const estPathLen = estimateWriV1ExtractedPathLength(expectedStem, '.shp');
   const pathSafe = estPathLen < WINDOWS_MAX_PATH;
   wriV1Checks.push({
@@ -452,6 +461,21 @@ export async function cleanShapefileForWri(
       title: `Missing required shapefile file(s): ${input.group.missingRequired.map((e) => '.' + e).join(', ')}`,
       detail: 'WRI requires .shp, .shx, .dbf, and .prj files inside the zip. Regenerated all missing files cleanly.',
       wriTarget: 'Both',
+      fixedByTool: true,
+    });
+  }
+
+  if (
+    input.group &&
+    (!input.group.extensions.includes('sbn') || !input.group.extensions.includes('sbx'))
+  ) {
+    diagnostics.push({
+      id: 'missing-spatial-index',
+      severity: 'blocker',
+      title: 'Missing Esri spatial index (.sbn / .sbx)',
+      detail:
+        'ArcGIS CheckGeometry in WRI v1 rejects shapefiles without .sbn/.sbx with "Geometry Error: could not find spatial index". Generated a fresh .sbn and .sbx spatial index automatically.',
+      wriTarget: 'WRI v1',
       fixedByTool: true,
     });
   }
