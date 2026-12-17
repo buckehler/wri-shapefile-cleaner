@@ -4,6 +4,7 @@ import { cleanShapefileForWri } from './cleaner';
 import { inspectZipBuffer, parseShpBuffers } from './shpReader';
 import { buildCleanShapefileZip } from './shpWriter';
 import { estimateWriV1ExtractedPathLength, sanitizeShapefileStem, WINDOWS_MAX_PATH } from './wriRules';
+import { parseGpxString, parseKmlString, parseKmzBuffer } from './xmlGeoParser';
 
 describe('WRI filename & MAX_PATH rules', () => {
   it('flags the 88-char Book Cliffs filename as exceeding Windows MAX_PATH in WRI v1', () => {
@@ -208,5 +209,124 @@ describe('End-to-end WRI shapefile cleaning & dual verification', () => {
     expect(result.afterStats.featureCount).toBe(1);
     expect(result.verification.wriV1Passed).toBe(true);
     expect(result.verification.wriV2Passed).toBe(true);
+  });
+
+  it('converts KML, KMZ, and GPX inputs into verified EPSG:3857 WRI shapefiles', async () => {
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>
+      <kml xmlns="http://www.opengis.net/kml/2.2">
+        <Document>
+          <Placemark>
+            <name>Book Cliffs Unit</name>
+            <Polygon>
+              <outerBoundaryIs><LinearRing><coordinates>
+                -109.45,39.39,1800 -109.43,39.39,1800 -109.43,39.41,1800 -109.45,39.41,1800 -109.45,39.39,1800
+              </coordinates></LinearRing></outerBoundaryIs>
+            </Polygon>
+          </Placemark>
+        </Document>
+      </kml>`;
+
+    // KML
+    const parsedKml = parseKmlString(kml);
+    expect(parsedKml.hasAltitude).toBe(true);
+    expect(parsedKml.features.features.length).toBe(1);
+
+    // KMZ
+    const kmzZip = new JSZip();
+    kmzZip.file('doc.kml', kml);
+    const kmzBuf = await kmzZip.generateAsync({ type: 'arraybuffer' });
+    const parsedKmz = await parseKmzBuffer(kmzBuf);
+    expect(parsedKmz.features.features.length).toBe(1);
+
+    const kmzResult = await cleanShapefileForWri(
+      {
+        sourceKind: 'kmz',
+        originalFileName: 'Book_Cliffs_Unit.kmz',
+        stem: 'Book_Cliffs_Unit',
+        zipInspection: null,
+        group: null,
+        rawMetrics: {
+          shapeTypeCode: 0,
+          shapeTypeName: 'KMZ (3D)',
+          hasZ: true,
+          hasM: false,
+          recordCount: 1,
+          nullRecordCount: 0,
+          bbox: [0, 0, 0, 0],
+          unclosedRingCount: 0,
+          consecutiveDuplicateVertexCount: 0,
+          totalVertices: 5,
+          partCount: 1,
+          dbfFieldNames: [],
+          prjText: null,
+          cpgText: 'UTF-8',
+        },
+        rawFeatures: parsedKmz.features,
+      },
+      {
+        outputStem: 'Book_Cliffs_Unit',
+        targetCrs: 'EPSG:3857',
+        mergeIntoSingleMultipart: true,
+        dissolveOverlappingPolygons: true,
+        simplifyToleranceMeters: 0,
+      },
+    );
+    expect(kmzResult.targetCrs).toBe('EPSG:3857');
+    expect(kmzResult.verification.wriV1Passed).toBe(true);
+    expect(kmzResult.verification.wriV2Passed).toBe(true);
+
+    // GPX fence track
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+      <gpx version="1.1">
+        <trk>
+          <name>Fence Line</name>
+          <trkseg>
+            <trkpt lat="39.400" lon="-109.450"><ele>1810</ele></trkpt>
+            <trkpt lat="39.405" lon="-109.440"><ele>1825</ele></trkpt>
+            <trkpt lat="39.410" lon="-109.435"><ele>1830</ele></trkpt>
+          </trkseg>
+        </trk>
+      </gpx>`;
+    const parsedGpx = parseGpxString(gpx);
+    expect(parsedGpx.hasElevation).toBe(true);
+    expect(parsedGpx.features.features[0]?.geometry.type).toBe('LineString');
+
+    const gpxResult = await cleanShapefileForWri(
+      {
+        sourceKind: 'gpx',
+        originalFileName: 'fence_line.gpx',
+        stem: 'fence_line',
+        zipInspection: null,
+        group: null,
+        rawMetrics: {
+          shapeTypeCode: 0,
+          shapeTypeName: 'GPX (with elevation)',
+          hasZ: true,
+          hasM: false,
+          recordCount: 1,
+          nullRecordCount: 0,
+          bbox: [0, 0, 0, 0],
+          unclosedRingCount: 0,
+          consecutiveDuplicateVertexCount: 0,
+          totalVertices: 3,
+          partCount: 1,
+          dbfFieldNames: [],
+          prjText: null,
+          cpgText: 'UTF-8',
+        },
+        rawFeatures: parsedGpx.features,
+      },
+      {
+        outputStem: 'fence_line',
+        targetCrs: 'EPSG:3857',
+        mergeIntoSingleMultipart: true,
+        dissolveOverlappingPolygons: true,
+        simplifyToleranceMeters: 0,
+      },
+    );
+    expect(gpxResult.geometryKind).toBe('polyline');
+    expect(gpxResult.afterStats.lengthMiles).toBeGreaterThan(0.5);
+    expect(gpxResult.verification.wriV1Passed).toBe(true);
+    expect(gpxResult.verification.wriV2Passed).toBe(true);
   });
 });

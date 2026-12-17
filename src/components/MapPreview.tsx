@@ -88,18 +88,18 @@ export function MapPreview({ geojson, outsideUtah }: MapPreviewProps) {
 
     const layer = L.geoJSON(geojson, {
       style: {
-        color: '#10b981',
+        color: '#2B504E',
         weight: 2.5,
-        fillColor: '#34d399',
-        fillOpacity: 0.32,
+        fillColor: '#57A39F',
+        fillOpacity: 0.36,
       },
       pointToLayer: (_feature, latlng) =>
         L.circleMarker(latlng, {
           radius: 7,
-          color: '#065f46',
+          color: '#2B504E',
           weight: 2,
-          fillColor: '#10b981',
-          fillOpacity: 0.85,
+          fillColor: '#a44f2a',
+          fillOpacity: 0.9,
         }),
     }).addTo(map);
 
@@ -123,7 +123,7 @@ export function MapPreview({ geojson, outsideUtah }: MapPreviewProps) {
             type="button"
             onClick={() => setBasemap(key)}
             className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-              basemap === key ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-slate-100'
+              basemap === key ? 'bg-wri-800 text-white' : 'text-slate-700 hover:bg-wri-50'
             }`}
           >
             {BASEMAPS[key].label}

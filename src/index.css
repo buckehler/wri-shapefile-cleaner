@@ -1,6 +1,39 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@theme {
+  /* Official Utah Watershed Restoration Initiative (WRI) palette */
+  --color-wri-50: #F2F8F8;
+  --color-wri-100: #E4F1F0;
+  --color-wri-200: #C7E1DF;
+  --color-wri-300: #ACD2D1;
+  --color-wri-400: #8EC2C0;
+  --color-wri-500: #74B4B1;
+  --color-wri-600: #57A39F;
+  --color-wri-700: #498885;
+  --color-wri-800: #3B6D6B;
+  --color-wri-900: #2B504E;
+  --color-wri-950: #152827;
+
+  --color-wri-blue-50: #F4F9FB;
+  --color-wri-blue-100: #E9F2F6;
+  --color-wri-blue-200: #D3E6EE;
+  --color-wri-blue-600: #7FB5CC;
+  --color-wri-blue-800: #539CBB;
+  --color-wri-blue-900: #458FAE;
+  --color-wri-blue-950: #234858;
+
+  --color-wri-accent-50: #f0d1c4;
+  --color-wri-accent-100: #e1b7a5;
+  --color-wri-accent-400: #b36949;
+  --color-wri-accent-500: #a44f2a;
+  --color-wri-accent-600: #813e21;
+  --color-wri-accent-700: #5d2d18;
+
+  --font-sans: "Source Sans 3", "Source Sans Pro", Helvetica, Arial, sans-serif;
+  --font-display: "Raleway", "Source Sans 3", Helvetica, Arial, sans-serif;
+}
+
 .leaflet-container {
   font-family: inherit;
   z-index: 0;

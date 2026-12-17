@@ -104,7 +104,7 @@ export const OUTPUT_CRS_OPTIONS: Array<{ code: OutputCrsCode; label: string; des
 export function sanitizeShapefileStem(rawName: string, maxLen = SAFE_STEM_MAX_OUTPUT_LENGTH): string {
   // Strip any directory path and extensions
   const base = rawName.split(/[\\/]/).pop() ?? 'wri_feature';
-  const withoutExt = base.replace(/\.(zip|shp)$/i, '');
+  const withoutExt = base.replace(/\.(zip|shp|kml|kmz|gpx)$/i, '');
 
   // Replace non-alphanumeric with underscores, collapse repeated underscores
   let cleaned = withoutExt

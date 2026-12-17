@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
 import JSZip from 'jszip';
+import { parseGpxString, parseKmlString, parseKmzBuffer } from './xmlGeoParser';
 
 export interface ZipInspection {
   isZip: boolean;
@@ -40,7 +41,7 @@ export interface RawShpMetrics {
 }
 
 export interface ParsedShapefileInput {
-  sourceKind: 'zip' | 'loose-shapefile';
+  sourceKind: 'zip' | 'loose-shapefile' | 'kml' | 'kmz' | 'gpx';
   originalFileName: string;
   stem: string;
   zipInspection: ZipInspection | null;
@@ -558,7 +559,110 @@ export async function loadInputFiles(
     };
   }
 
-  // Case 2: Loose shapefile component files (.shp, .dbf, .prj, .shx, .cpg)
+  // Case 2: KML / KMZ / GPX files
+  const kmlFile = files.find((f) => f.name.toLowerCase().endsWith('.kml'));
+  if (kmlFile) {
+    const text = await kmlFile.text();
+    const { features, hasAltitude } = parseKmlString(text);
+    const stem = kmlFile.name.replace(/\.kml$/i, '');
+    return {
+      parsed: {
+        sourceKind: 'kml',
+        originalFileName: kmlFile.name,
+        stem,
+        zipInspection: null,
+        group: null,
+        rawMetrics: {
+          shapeTypeCode: 0,
+          shapeTypeName: hasAltitude ? 'KML (3D)' : 'KML (2D)',
+          hasZ: hasAltitude,
+          hasM: false,
+          recordCount: features.features.length,
+          nullRecordCount: 0,
+          bbox: [0, 0, 0, 0],
+          unclosedRingCount: 0,
+          consecutiveDuplicateVertexCount: 0,
+          totalVertices: 0,
+          partCount: features.features.length,
+          dbfFieldNames: [],
+          prjText: null,
+          cpgText: 'UTF-8',
+        },
+        rawFeatures: features,
+      },
+      availableGroups: [],
+    };
+  }
+
+  const kmzFile = files.find((f) => f.name.toLowerCase().endsWith('.kmz'));
+  if (kmzFile) {
+    const buf = await kmzFile.arrayBuffer();
+    const { features, hasAltitude } = await parseKmzBuffer(buf);
+    const stem = kmzFile.name.replace(/\.kmz$/i, '');
+    return {
+      parsed: {
+        sourceKind: 'kmz',
+        originalFileName: kmzFile.name,
+        stem,
+        zipInspection: null,
+        group: null,
+        rawMetrics: {
+          shapeTypeCode: 0,
+          shapeTypeName: hasAltitude ? 'KMZ (3D)' : 'KMZ (2D)',
+          hasZ: hasAltitude,
+          hasM: false,
+          recordCount: features.features.length,
+          nullRecordCount: 0,
+          bbox: [0, 0, 0, 0],
+          unclosedRingCount: 0,
+          consecutiveDuplicateVertexCount: 0,
+          totalVertices: 0,
+          partCount: features.features.length,
+          dbfFieldNames: [],
+          prjText: null,
+          cpgText: 'UTF-8',
+        },
+        rawFeatures: features,
+      },
+      availableGroups: [],
+    };
+  }
+
+  const gpxFile = files.find((f) => f.name.toLowerCase().endsWith('.gpx'));
+  if (gpxFile) {
+    const text = await gpxFile.text();
+    const { features, hasElevation } = parseGpxString(text);
+    const stem = gpxFile.name.replace(/\.gpx$/i, '');
+    return {
+      parsed: {
+        sourceKind: 'gpx',
+        originalFileName: gpxFile.name,
+        stem,
+        zipInspection: null,
+        group: null,
+        rawMetrics: {
+          shapeTypeCode: 0,
+          shapeTypeName: hasElevation ? 'GPX (with elevation)' : 'GPX (2D)',
+          hasZ: hasElevation,
+          hasM: false,
+          recordCount: features.features.length,
+          nullRecordCount: 0,
+          bbox: [0, 0, 0, 0],
+          unclosedRingCount: 0,
+          consecutiveDuplicateVertexCount: 0,
+          totalVertices: 0,
+          partCount: features.features.length,
+          dbfFieldNames: [],
+          prjText: null,
+          cpgText: 'UTF-8',
+        },
+        rawFeatures: features,
+      },
+      availableGroups: [],
+    };
+  }
+
+  // Case 3: Loose shapefile component files (.shp, .dbf, .prj, .shx, .cpg)
   const looseFiles: Record<string, Uint8Array> = {};
   let stem = 'wri_feature';
   let primaryName = files[0]!.name;
@@ -575,7 +679,7 @@ export async function loadInputFiles(
   }
 
   if (!looseFiles['shp']) {
-    throw new Error('Please upload a zipped shapefile (.zip) or loose .shp/.dbf/.prj/.shx files.');
+    throw new Error('Please upload a zipped shapefile (.zip), loose .shp/.dbf/.prj/.shx files, or a .kml, .kmz, or .gpx file.');
   }
 
   const { features, metrics } = parseShpBuffers(looseFiles);

@@ -489,6 +489,21 @@ export async function cleanShapefileForWri(
       source: 'override',
       epsgHint: options.sourceCrsOverride,
     };
+  } else if (input.sourceKind === 'kml' || input.sourceKind === 'kmz' || input.sourceKind === 'gpx') {
+    detectedSourceCrs = {
+      label: `WGS 84 Geographic (EPSG:4326) — ${input.sourceKind.toUpperCase()} standard`,
+      proj4Def: 'EPSG:4326',
+      source: 'standard',
+      epsgHint: 'EPSG:4326',
+    };
+    diagnostics.push({
+      id: 'converted-from-xml',
+      severity: 'info',
+      title: `Converted from ${input.sourceKind.toUpperCase()} to WRI Shapefile (EPSG:3857)`,
+      detail: `Parsed ${input.sourceKind.toUpperCase()} WGS 84 geometry, reprojected to Web Mercator (EPSG:3857), and packaged as a complete WRI-ready shapefile with .sbn/.sbx spatial index.`,
+      wriTarget: 'Both',
+      fixedByTool: true,
+    });
   } else if (rawMetrics.prjText) {
     const parsedPrj = parsePrjWkt(rawMetrics.prjText);
     if (parsedPrj) {
