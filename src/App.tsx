@@ -19,11 +19,9 @@ import { FALLBACK_CRS_CHOICES } from './lib/crs';
 import { loadInputFiles, type ParsedShapefileInput, type ShapefileGroup } from './lib/shpReader';
 import {
   estimateWriV1ExtractedPathLength,
-  OUTPUT_CRS_OPTIONS,
   SAFE_STEM_MAX_OUTPUT_LENGTH,
   sanitizeShapefileStem,
   WINDOWS_MAX_PATH,
-  type OutputCrsCode,
 } from './lib/wriRules';
 
 const SIMPLIFY_PRESETS = [
@@ -48,7 +46,6 @@ export default function App() {
 
   // Cleaning options
   const [outputStem, setOutputStem] = useState('');
-  const [targetCrs, setTargetCrs] = useState<OutputCrsCode>('EPSG:3857');
   const [sourceCrsOverride, setSourceCrsOverride] = useState<string>('');
   const [mergeIntoSingleMultipart, setMergeIntoSingleMultipart] = useState(true);
   const [dissolveOverlappingPolygons, setDissolveOverlappingPolygons] = useState(true);
@@ -93,7 +90,7 @@ export default function App() {
 
         await runClean(parsed, {
           outputStem: defaultStem,
-          targetCrs,
+          targetCrs: 'EPSG:3857',
           mergeIntoSingleMultipart,
           dissolveOverlappingPolygons,
           simplifyToleranceMeters: 0,
@@ -105,7 +102,7 @@ export default function App() {
         setIsProcessing(false);
       }
     },
-    [dissolveOverlappingPolygons, mergeIntoSingleMultipart, runClean, targetCrs],
+    [dissolveOverlappingPolygons, mergeIntoSingleMultipart, runClean],
   );
 
   // Re-run cleaner whenever user tweaks options
@@ -114,7 +111,7 @@ export default function App() {
     const timer = window.setTimeout(() => {
       void runClean(parsedInput, {
         outputStem,
-        targetCrs,
+        targetCrs: 'EPSG:3857',
         sourceCrsOverride: sourceCrsOverride || undefined,
         mergeIntoSingleMultipart,
         dissolveOverlappingPolygons,
@@ -125,7 +122,6 @@ export default function App() {
   }, [
     parsedInput,
     outputStem,
-    targetCrs,
     sourceCrsOverride,
     mergeIntoSingleMultipart,
     dissolveOverlappingPolygons,
@@ -139,19 +135,6 @@ export default function App() {
     const a = document.createElement('a');
     a.href = url;
     a.download = result.outputZipFileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleDownloadGeoJson = () => {
-    if (!result) return;
-    const blob = new Blob([JSON.stringify(result.cleanedWgs84, null, 2)], { type: 'application/geo+json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${result.outputStem}.geojson`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -233,7 +216,7 @@ export default function App() {
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".zip,.shp,.dbf,.shx,.prj,.cpg,.geojson,.json"
+            accept=".zip,.shp,.dbf,.shx,.prj,.cpg"
             className="hidden"
             onChange={(e) => {
               if (e.target.files?.length) {
@@ -254,8 +237,8 @@ export default function App() {
               {parsedInput ? `Loaded: ${parsedInput.originalFileName}` : 'Drop a zipped shapefile (.zip) here'}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Accepts zipped shapefiles (<code>.zip</code>), loose shapefile components (
-              <code>.shp, .dbf, .prj, .shx</code>), or <code>.geojson</code>. Everything runs locally in your browser.
+              Accepts zipped shapefiles (<code>.zip</code>) or loose shapefile components (
+              <code>.shp, .dbf, .prj, .shx</code>). Everything runs locally in your browser.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2.5">
               <button
@@ -346,13 +329,6 @@ export default function App() {
                 >
                   <Download className="h-4 w-4" />
                   Download Clean WRI .zip
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadGeoJson}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm font-medium text-emerald-900 transition hover:bg-emerald-50"
-                >
-                  GeoJSON
                 </button>
               </div>
             </section>
@@ -638,20 +614,10 @@ export default function App() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700">
-                        Output Coordinate System
-                      </label>
-                      <select
-                        value={targetCrs}
-                        onChange={(e) => setTargetCrs(e.target.value as OutputCrsCode)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
-                      >
-                        {OUTPUT_CRS_OPTIONS.map((opt) => (
-                          <option key={opt.code} value={opt.code}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="mb-1 text-xs font-semibold text-slate-700">Output Coordinate System</div>
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                        EPSG:3857 — Web Mercator Auxiliary Sphere (WRI Native)
+                      </div>
                     </div>
 
                     <div>

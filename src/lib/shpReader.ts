@@ -40,7 +40,7 @@ export interface RawShpMetrics {
 }
 
 export interface ParsedShapefileInput {
-  sourceKind: 'zip' | 'loose-shapefile' | 'geojson';
+  sourceKind: 'zip' | 'loose-shapefile';
   originalFileName: string;
   stem: string;
   zipInspection: ZipInspection | null;
@@ -558,53 +558,7 @@ export async function loadInputFiles(
     };
   }
 
-  // Case 2: GeoJSON file
-  const geoFile = files.find((f) => /\.(geo)?json$/i.test(f.name));
-  if (geoFile) {
-    const text = await geoFile.text();
-    const json = JSON.parse(text) as FeatureCollection | Feature | Geometry;
-    let fc: FeatureCollection;
-    if (json.type === 'FeatureCollection') {
-      fc = json;
-    } else if (json.type === 'Feature') {
-      fc = { type: 'FeatureCollection', features: [json] };
-    } else {
-      fc = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: json }] };
-    }
-
-    const stem = geoFile.name.replace(/\.(geo)?json$/i, '');
-    const metrics: RawShpMetrics = {
-      shapeTypeCode: 0,
-      shapeTypeName: 'GeoJSON',
-      hasZ: false,
-      hasM: false,
-      recordCount: fc.features.length,
-      nullRecordCount: fc.features.filter((f) => !f.geometry).length,
-      bbox: [0, 0, 0, 0],
-      unclosedRingCount: 0,
-      consecutiveDuplicateVertexCount: 0,
-      totalVertices: 0,
-      partCount: fc.features.length,
-      dbfFieldNames: Object.keys(fc.features[0]?.properties ?? {}),
-      prjText: null,
-      cpgText: 'UTF-8',
-    };
-
-    return {
-      parsed: {
-        sourceKind: 'geojson',
-        originalFileName: geoFile.name,
-        stem,
-        zipInspection: null,
-        group: null,
-        rawMetrics: metrics,
-        rawFeatures: fc,
-      },
-      availableGroups: [],
-    };
-  }
-
-  // Case 3: Loose shapefile component files (.shp, .dbf, .prj, .shx, .cpg)
+  // Case 2: Loose shapefile component files (.shp, .dbf, .prj, .shx, .cpg)
   const looseFiles: Record<string, Uint8Array> = {};
   let stem = 'wri_feature';
   let primaryName = files[0]!.name;
@@ -621,7 +575,7 @@ export async function loadInputFiles(
   }
 
   if (!looseFiles['shp']) {
-    throw new Error('Please upload a zipped shapefile (.zip), loose .shp/.dbf/.prj/.shx files, or a .geojson file.');
+    throw new Error('Please upload a zipped shapefile (.zip) or loose .shp/.dbf/.prj/.shx files.');
   }
 
   const { features, metrics } = parseShpBuffers(looseFiles);

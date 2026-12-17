@@ -40,7 +40,7 @@ import {
 
 export interface CleanOptions {
   outputStem: string;
-  targetCrs: OutputCrsCode;
+  targetCrs?: 'EPSG:3857';
   sourceCrsOverride?: string;
   mergeIntoSingleMultipart: boolean;
   dissolveOverlappingPolygons: boolean;
@@ -489,13 +489,6 @@ export async function cleanShapefileForWri(
       source: 'override',
       epsgHint: options.sourceCrsOverride,
     };
-  } else if (input.sourceKind === 'geojson') {
-    detectedSourceCrs = {
-      label: 'WGS 84 Geographic (EPSG:4326) — GeoJSON standard',
-      proj4Def: 'EPSG:4326',
-      source: 'geojson',
-      epsgHint: 'EPSG:4326',
-    };
   } else if (rawMetrics.prjText) {
     const parsedPrj = parsePrjWkt(rawMetrics.prjText);
     if (parsedPrj) {
@@ -763,8 +756,9 @@ export async function cleanShapefileForWri(
     lengthMiles = km * 0.621371;
   }
 
-  // 8. Project cleaned features to target CRS
-  const toTarget = createTransformer('EPSG:4326', options.targetCrs);
+  // 8. Project cleaned features to EPSG:3857 (WRI native CRS)
+  const targetCrs: OutputCrsCode = 'EPSG:3857';
+  const toTarget = createTransformer('EPSG:4326', targetCrs);
   const targetFeatures: FeatureCollection = {
     type: 'FeatureCollection',
     features: cleanedWgsFeatures
@@ -801,7 +795,7 @@ export async function cleanShapefileForWri(
     features: targetFeatures,
     geometryKind,
     stem: safeStem,
-    targetCrs: options.targetCrs,
+    targetCrs,
     dbfFields,
     dbfRows,
   });
@@ -816,7 +810,7 @@ export async function cleanShapefileForWri(
     detectedSourceCrs,
     outputStem: safeStem,
     outputZipFileName: `${safeStem}.zip`,
-    targetCrs: options.targetCrs,
+    targetCrs,
     geometryKind,
     compatibleCategories,
     beforeStats: {

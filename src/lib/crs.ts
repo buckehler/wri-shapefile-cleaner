@@ -34,7 +34,7 @@ proj4.defs(
 export interface DetectedCrs {
   label: string;
   proj4Def: string;
-  source: 'prj' | 'heuristic' | 'override' | 'geojson';
+  source: 'prj' | 'heuristic' | 'override';
   epsgHint?: string;
 }
 
