@@ -8,7 +8,6 @@ import {
   MapPin,
   RefreshCw,
   Settings2,
-  ShieldCheck,
   Upload,
   XCircle,
 } from 'lucide-react';
@@ -23,6 +22,9 @@ import {
   sanitizeShapefileStem,
   WINDOWS_MAX_PATH,
 } from './lib/wriRules';
+
+const WRI_LOGO_URL =
+  'https://watershed.utah.gov/wp-content/uploads/Navy-Watershed-Restoration-Initiative-Stacked-Transparent-e1783621663859.png';
 
 const SIMPLIFY_PRESETS = [
   { value: 0, label: 'Off (preserve exact vertices)' },
@@ -155,57 +157,91 @@ export default function App() {
   const liveEstPath = estimateWriV1ExtractedPathLength(sanitizedPreviewStem, '.shp');
 
   return (
-    <div className="flex min-h-screen flex-col bg-wri-50 text-slate-900">
-      {/* Utah WRI Branded Header */}
-      <header className="border-b-4 border-wri-accent-500 bg-gradient-to-r from-wri-950 via-wri-900 to-wri-800 text-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-wri-600/25 ring-1 ring-wri-300/40">
-              <ShieldCheck className="h-6 w-6 text-wri-200" />
-            </div>
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-wri-200">
-                Utah Department of Natural Resources
-              </div>
-              <h1 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight sm:text-xl">
-                WRI Shapefile Cleaner
-              </h1>
-              <p className="text-xs text-wri-100/90 sm:text-sm">
-                Utah&apos;s Watershed Restoration Initiative — Database &amp; Project Portal Prep Tool
-              </p>
-            </div>
-          </div>
-
-          <nav className="flex items-center gap-4 text-xs font-semibold text-wri-100 sm:text-sm">
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-wri-body">
+      {/* Top Utah DNR / WRI Utility Bar (matches watershed.utah.gov Utah Design System) */}
+      <div className="bg-wri-primary-dark text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 text-xs sm:px-6">
+          <span className="font-semibold tracking-wide text-white/90">
+            Utah Department of Natural Resources
+          </span>
+          <div className="flex items-center gap-4 text-white/85">
+            <a
+              href="https://watershed.utah.gov/documents/"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-wri-accent hover:underline"
+            >
+              WRI Documents
+            </a>
             <a
               href="https://wri.utah.gov/wri/project/search.html"
               target="_blank"
               rel="noreferrer"
-              className="transition hover:text-white hover:underline"
+              className="transition hover:text-wri-accent hover:underline"
             >
-              Projects
+              Project Portal
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Main White Header with Navy Stacked WRI Logo */}
+      <header className="border-b border-wri-border bg-white shadow-xs">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-4">
+            <a href="https://watershed.utah.gov/" target="_blank" rel="noreferrer" className="shrink-0">
+              <img
+                src={WRI_LOGO_URL}
+                alt="Utah Watershed Restoration Initiative"
+                className="h-14 w-auto object-contain sm:h-16"
+              />
+            </a>
+            <div className="hidden h-10 w-px bg-wri-border sm:block" />
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-wri-primary-dark sm:text-2xl">
+                WRI Shapefile Cleaner
+              </h1>
+              <p className="text-xs text-wri-muted sm:text-sm">
+                GIS File Preparation Tool for the WRI Database &amp; Project Portal
+              </p>
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-5 text-sm font-semibold text-wri-primary-dark">
+            <a
+              href="https://watershed.utah.gov/"
+              target="_blank"
+              rel="noreferrer"
+              className="border-b-2 border-transparent pb-0.5 transition hover:border-wri-primary hover:text-wri-primary"
+            >
+              Home
+            </a>
+            <a
+              href="https://watershed.utah.gov/documents/"
+              target="_blank"
+              rel="noreferrer"
+              className="border-b-2 border-transparent pb-0.5 transition hover:border-wri-primary hover:text-wri-primary"
+            >
+              Documents
             </a>
             <a
               href="https://wri.utah.gov/wri/map/map.html"
               target="_blank"
               rel="noreferrer"
-              className="transition hover:text-white hover:underline"
+              className="border-b-2 border-transparent pb-0.5 transition hover:border-wri-primary hover:text-wri-primary"
             >
               WRI Map
             </a>
-            <a
-              href="https://watershed.utah.gov"
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white hover:underline"
-            >
-              About WRI
-            </a>
           </nav>
+        </div>
+        {/* Watershed Teal & Golden Amber Accent Strip */}
+        <div className="flex h-1.5 w-full">
+          <div className="h-full flex-1 bg-wri-primary" />
+          <div className="h-full w-32 bg-wri-accent sm:w-56" />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-7 sm:px-6">
         {/* Upload Dropzone */}
         <section
           onDragOver={(e) => {
@@ -220,10 +256,10 @@ export default function App() {
               void handleFiles(e.dataTransfer.files);
             }
           }}
-          className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-8 ${
+          className={`relative rounded-xl border-2 border-dashed p-6 text-center transition sm:p-8 ${
             isDragging
-              ? 'border-wri-600 bg-wri-100/70'
-              : 'border-wri-300 bg-white hover:border-wri-600 hover:bg-wri-50/50'
+              ? 'border-wri-primary bg-wri-primary-light'
+              : 'border-wri-border bg-white hover:border-wri-primary hover:bg-wri-secondary-light/60'
           }`}
         >
           <input
@@ -240,17 +276,17 @@ export default function App() {
           />
 
           <div className="mx-auto flex max-w-xl flex-col items-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-wri-100 text-wri-800">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-wri-primary-light text-wri-primary">
               {isProcessing ? (
                 <RefreshCw className="h-6 w-6 animate-spin" />
               ) : (
                 <Upload className="h-6 w-6" />
               )}
             </div>
-            <h2 className="font-[family-name:var(--font-display)] text-base font-bold text-wri-950 sm:text-lg">
+            <h2 className="text-lg font-bold text-wri-primary-dark">
               {parsedInput ? `Loaded: ${parsedInput.originalFileName}` : 'Drop a Shapefile, KML, KMZ, or GPX file here'}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-wri-muted">
               Accepts zipped shapefiles (<code>.zip</code>), loose shapefile components (
               <code>.shp, .dbf, .prj, .shx</code>), <code>.kml</code>, <code>.kmz</code>, and <code>.gpx</code>.
             </p>
@@ -258,7 +294,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-wri-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-wri-900"
+                className="inline-flex items-center gap-2 rounded-lg bg-wri-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-wri-secondary"
               >
                 <FileArchive className="h-4 w-4" />
                 {parsedInput ? 'Choose Another File' : 'Select GIS File'}
@@ -267,7 +303,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-wri-300 bg-white px-4 py-2 text-sm font-medium text-wri-900 transition hover:bg-wri-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-wri-border bg-white px-4 py-2.5 text-sm font-semibold text-wri-primary-dark transition hover:bg-wri-surface"
                 >
                   Clear
                 </button>
@@ -278,20 +314,20 @@ export default function App() {
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+          <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-wri-process" />
             <div>
-              <p className="font-semibold">Unable to process file</p>
-              <p className="mt-0.5 text-red-700">{error}</p>
+              <p className="font-bold">Unable to process file</p>
+              <p className="mt-0.5 text-red-800">{error}</p>
             </div>
           </div>
         )}
 
         {/* Multiple shapefiles inside ZIP selector */}
         {availableGroups.length > 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
-            <div className="flex items-center gap-2 text-amber-900">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-wri-accent bg-wri-accent-light p-4 text-sm">
+            <div className="flex items-center gap-2 text-wri-ink">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-wri-accent-dark" />
               <span>
                 Multiple shapefiles found inside this ZIP ({availableGroups.length}). Select which one to clean:
               </span>
@@ -301,7 +337,7 @@ export default function App() {
               onChange={(e) => {
                 if (rawFiles.length) void handleFiles(rawFiles, e.target.value);
               }}
-              className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800"
+              className="rounded-md border border-wri-border bg-white px-3 py-1.5 text-sm font-medium text-wri-ink"
             >
               {availableGroups.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -317,14 +353,14 @@ export default function App() {
         {result && (
           <div className="space-y-6">
             {/* Download Banner */}
-            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-wri-200 bg-gradient-to-r from-wri-100 to-wri-blue-50 p-5 shadow-sm">
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-wri-primary/30 bg-wri-secondary-light p-5 shadow-xs">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-wri-700" />
+                <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-wri-primary" />
                 <div>
-                  <h2 className="font-[family-name:var(--font-display)] text-base font-bold text-wri-950 sm:text-lg">
+                  <h2 className="text-base font-bold text-wri-primary-dark sm:text-lg">
                     Ready for WRI Upload: <code>{result.outputZipFileName}</code>
                   </h2>
-                  <p className="mt-0.5 text-sm text-wri-900">
+                  <p className="mt-0.5 text-sm text-wri-body">
                     {blockerCount > 0
                       ? `Found and resolved ${blockerCount} upload blocker(s)${warningCount > 0 ? ` and ${warningCount} warning(s)` : ''}.`
                       : warningCount > 0
@@ -339,7 +375,7 @@ export default function App() {
                   type="button"
                   onClick={handleDownloadZip}
                   disabled={!result.verification.wriV1Passed || !result.verification.wriV2Passed}
-                  className="inline-flex items-center gap-2 rounded-xl bg-wri-accent-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-wri-accent-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-wri-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-wri-secondary-dark disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Download className="h-4 w-4" />
                   Download Clean WRI .zip
@@ -352,25 +388,25 @@ export default function App() {
               {/* Left 2 cols: Diagnostics + Map + Verification */}
               <div className="space-y-6 lg:col-span-2">
                 {/* Diagnostics Report */}
-                <section className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-base font-bold text-wri-950">
-                      <FileCheck2 className="h-5 w-5 text-wri-700" />
+                <section className="rounded-xl border border-wri-border bg-white p-5 shadow-xs">
+                  <div className="mb-4 flex items-center justify-between border-b border-wri-surface pb-3">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-wri-primary-dark">
+                      <FileCheck2 className="h-5 w-5 text-wri-primary" />
                       Diagnostic Report
                     </h3>
-                    <div className="flex gap-2 text-xs font-medium">
+                    <div className="flex gap-2 text-xs font-semibold">
                       {blockerCount > 0 && (
-                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-red-800">
+                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-wri-process">
                           {blockerCount} Blocker{blockerCount > 1 ? 's' : ''}
                         </span>
                       )}
                       {warningCount > 0 && (
-                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">
+                        <span className="rounded-full bg-wri-accent-light px-2.5 py-0.5 text-wri-accent-dark ring-1 ring-wri-accent/50">
                           {warningCount} Warning{warningCount > 1 ? 's' : ''}
                         </span>
                       )}
                       {blockerCount === 0 && warningCount === 0 && (
-                        <span className="rounded-full bg-wri-100 px-2.5 py-0.5 text-wri-800">
+                        <span className="rounded-full bg-wri-primary-light px-2.5 py-0.5 text-wri-primary">
                           No Issues Found
                         </span>
                       )}
@@ -378,8 +414,8 @@ export default function App() {
                   </div>
 
                   {result.diagnostics.length === 0 ? (
-                    <div className="flex items-center gap-2.5 rounded-xl bg-wri-50 p-3.5 text-sm text-wri-900">
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-wri-700" />
+                    <div className="flex items-center gap-2.5 rounded-lg bg-wri-secondary-light p-3.5 text-sm text-wri-primary-dark">
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-wri-primary" />
                       No structural or geometry errors were detected. Repackaged cleanly for WRI.
                     </div>
                   ) : (
@@ -387,37 +423,37 @@ export default function App() {
                       {result.diagnostics.map((d) => (
                         <li
                           key={d.id}
-                          className={`rounded-xl border p-3.5 text-sm ${
+                          className={`rounded-lg border p-3.5 text-sm ${
                             d.severity === 'blocker'
-                              ? 'border-red-200 bg-red-50/60'
+                              ? 'border-red-200 bg-red-50/70'
                               : d.severity === 'warning'
-                                ? 'border-amber-200 bg-amber-50/60'
-                                : 'border-wri-200 bg-wri-50/60'
+                                ? 'border-wri-accent/60 bg-wri-accent-light'
+                                : 'border-wri-primary/25 bg-wri-primary-light/60'
                           }`}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="flex items-start gap-2">
                               {d.severity === 'blocker' ? (
-                                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-wri-process" />
                               ) : d.severity === 'warning' ? (
-                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-wri-accent-dark" />
                               ) : (
-                                <Info className="mt-0.5 h-4 w-4 shrink-0 text-wri-700" />
+                                <Info className="mt-0.5 h-4 w-4 shrink-0 text-wri-primary" />
                               )}
-                              <span className="font-semibold text-slate-900">{d.title}</span>
+                              <span className="font-semibold text-wri-ink">{d.title}</span>
                             </div>
                             <div className="flex items-center gap-1.5 text-xs">
-                              <span className="rounded bg-white/80 px-2 py-0.5 font-medium text-slate-600 ring-1 ring-slate-200">
+                              <span className="rounded bg-white px-2 py-0.5 font-medium text-wri-muted ring-1 ring-wri-border">
                                 {d.wriTarget}
                               </span>
                               {d.fixedByTool && (
-                                <span className="rounded bg-wri-100 px-2 py-0.5 font-semibold text-wri-800">
+                                <span className="rounded bg-wri-primary px-2 py-0.5 font-semibold text-white">
                                   Fixed
                                 </span>
                               )}
                             </div>
                           </div>
-                          <p className="mt-1.5 pl-6 text-xs leading-relaxed text-slate-700">{d.detail}</p>
+                          <p className="mt-1.5 pl-6 text-xs leading-relaxed text-wri-body">{d.detail}</p>
                         </li>
                       ))}
                     </ul>
@@ -427,12 +463,12 @@ export default function App() {
                 {/* Map Preview */}
                 <section className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-base font-bold text-wri-950">
-                      <MapPin className="h-5 w-5 text-wri-700" />
+                    <h3 className="flex items-center gap-2 text-base font-bold text-wri-primary-dark">
+                      <MapPin className="h-5 w-5 text-wri-primary" />
                       Cleaned Geometry Preview
                     </h3>
-                    <span className="text-xs text-slate-600">
-                      Source CRS: <strong className="text-slate-800">{result.detectedSourceCrs.label}</strong>
+                    <span className="text-xs text-wri-muted">
+                      Source CRS: <strong className="text-wri-ink">{result.detectedSourceCrs.label}</strong>
                     </span>
                   </div>
                   <MapPreview geojson={result.cleanedWgs84} outsideUtah={result.afterStats.outsideUtah} />
@@ -440,62 +476,66 @@ export default function App() {
 
                 {/* Dual WRI Verification */}
                 <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-wri-200 bg-white p-4 shadow-sm">
+                  <div className="rounded-xl border border-wri-border bg-white p-4 shadow-xs">
                     <div className="mb-3 flex items-center justify-between">
-                      <h4 className="text-sm font-bold text-wri-950">WRI v1 Portal Check</h4>
+                      <h4 className="text-sm font-bold text-wri-primary-dark">WRI v1 Portal Check</h4>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          result.verification.wriV1Passed ? 'bg-wri-100 text-wri-800' : 'bg-red-100 text-red-800'
+                          result.verification.wriV1Passed
+                            ? 'bg-wri-primary-light text-wri-primary'
+                            : 'bg-red-100 text-wri-process'
                         }`}
                       >
                         {result.verification.wriV1Passed ? 'PASSED' : 'FAILED'}
                       </span>
                     </div>
-                    <p className="mb-3 text-xs text-slate-500">
+                    <p className="mb-3 text-xs text-wri-muted">
                       Validates ArcGIS Server <code>zipToGraphics.py</code> &amp; <code>CheckGeometry</code> rules.
                     </p>
                     <ul className="space-y-2 text-xs">
                       {result.verification.wriV1Checks.map((c) => (
                         <li key={c.label} className="flex items-start gap-2">
                           {c.passed ? (
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-wri-700" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-wri-primary" />
                           ) : (
-                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" />
+                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-wri-process" />
                           )}
                           <div>
-                            <div className="font-medium text-slate-800">{c.label}</div>
-                            <div className="text-slate-500">{c.detail}</div>
+                            <div className="font-semibold text-wri-ink">{c.label}</div>
+                            <div className="text-wri-muted">{c.detail}</div>
                           </div>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border border-wri-200 bg-white p-4 shadow-sm">
+                  <div className="rounded-xl border border-wri-border bg-white p-4 shadow-xs">
                     <div className="mb-3 flex items-center justify-between">
-                      <h4 className="text-sm font-bold text-wri-950">WRI v2 Portal Check</h4>
+                      <h4 className="text-sm font-bold text-wri-primary-dark">WRI v2 Portal Check</h4>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          result.verification.wriV2Passed ? 'bg-wri-100 text-wri-800' : 'bg-red-100 text-red-800'
+                          result.verification.wriV2Passed
+                            ? 'bg-wri-primary-light text-wri-primary'
+                            : 'bg-red-100 text-wri-process'
                         }`}
                       >
                         {result.verification.wriV2Passed ? 'PASSED' : 'FAILED'}
                       </span>
                     </div>
-                    <p className="mb-3 text-xs text-slate-500">
+                    <p className="mb-3 text-xs text-wri-muted">
                       Round-trip verification against the WRI v2 shapefile parser.
                     </p>
                     <ul className="space-y-2 text-xs">
                       {result.verification.wriV2Checks.map((c) => (
                         <li key={c.label} className="flex items-start gap-2">
                           {c.passed ? (
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-wri-700" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-wri-primary" />
                           ) : (
-                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" />
+                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-wri-process" />
                           )}
                           <div>
-                            <div className="font-medium text-slate-800">{c.label}</div>
-                            <div className="text-slate-500">{c.detail}</div>
+                            <div className="font-semibold text-wri-ink">{c.label}</div>
+                            <div className="text-wri-muted">{c.detail}</div>
                           </div>
                         </li>
                       ))}
@@ -507,19 +547,19 @@ export default function App() {
               {/* Right col: Stats + Cleaning Options + Compatible WRI Feature Types */}
               <div className="space-y-6">
                 {/* Summary Metrics */}
-                <section className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-                  <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-wri-700">
+                <section className="rounded-xl border border-wri-border bg-white p-5 shadow-xs">
+                  <h3 className="mb-3 border-b border-wri-surface pb-2 text-xs font-bold uppercase tracking-wider text-wri-primary-dark">
                     Before vs. After
                   </h3>
                   <dl className="space-y-2.5 text-sm">
-                    <div className="flex items-center justify-between border-b border-wri-100 pb-2">
-                      <dt className="text-slate-600">Geometry Type</dt>
-                      <dd className="font-semibold capitalize text-slate-900">{result.geometryKind} (2D)</dd>
+                    <div className="flex items-center justify-between border-b border-wri-surface pb-2">
+                      <dt className="text-wri-muted">Geometry Type</dt>
+                      <dd className="font-semibold capitalize text-wri-ink">{result.geometryKind} (2D)</dd>
                     </div>
                     {result.afterStats.areaAcres !== null && (
-                      <div className="flex items-center justify-between border-b border-wri-100 pb-2">
-                        <dt className="text-slate-600">Area</dt>
-                        <dd className="font-semibold text-wri-800">
+                      <div className="flex items-center justify-between border-b border-wri-surface pb-2">
+                        <dt className="text-wri-muted">Area</dt>
+                        <dd className="font-bold text-wri-primary">
                           {result.afterStats.areaAcres.toLocaleString('en-US', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
@@ -529,9 +569,9 @@ export default function App() {
                       </div>
                     )}
                     {result.afterStats.lengthMiles !== null && (
-                      <div className="flex items-center justify-between border-b border-wri-100 pb-2">
-                        <dt className="text-slate-600">Length</dt>
-                        <dd className="font-semibold text-wri-800">
+                      <div className="flex items-center justify-between border-b border-wri-surface pb-2">
+                        <dt className="text-wri-muted">Length</dt>
+                        <dd className="font-bold text-wri-primary">
                           {result.afterStats.lengthMiles.toLocaleString('en-US', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
@@ -540,54 +580,54 @@ export default function App() {
                         </dd>
                       </div>
                     )}
-                    <div className="flex items-center justify-between border-b border-wri-100 pb-2">
-                      <dt className="text-slate-600">Filename Stem</dt>
+                    <div className="flex items-center justify-between border-b border-wri-surface pb-2">
+                      <dt className="text-wri-muted">Filename Stem</dt>
                       <dd className="font-semibold">
                         <span
                           className={
-                            result.beforeStats.filenameLength > 40 ? 'text-red-600 line-through' : 'text-slate-400'
+                            result.beforeStats.filenameLength > 40 ? 'text-wri-process line-through' : 'text-wri-muted'
                           }
                         >
                           {result.beforeStats.filenameLength}
                         </span>{' '}
-                        &rarr; <span className="text-wri-800">{result.afterStats.filenameLength} chars</span>
+                        &rarr; <span className="text-wri-primary">{result.afterStats.filenameLength} chars</span>
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between border-b border-wri-100 pb-2">
-                      <dt className="text-slate-600">Est. Server Path</dt>
+                    <div className="flex items-center justify-between border-b border-wri-surface pb-2">
+                      <dt className="text-wri-muted">Est. Server Path</dt>
                       <dd className="font-semibold">
                         <span
                           className={
                             result.beforeStats.estimatedV1PathLength >= WINDOWS_MAX_PATH
-                              ? 'text-red-600 line-through'
-                              : 'text-slate-400'
+                              ? 'text-wri-process line-through'
+                              : 'text-wri-muted'
                           }
                         >
                           {result.beforeStats.estimatedV1PathLength}
                         </span>{' '}
                         &rarr;{' '}
-                        <span className="text-wri-800">{result.afterStats.estimatedV1PathLength} / 260</span>
+                        <span className="text-wri-primary">{result.afterStats.estimatedV1PathLength} / 260</span>
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between border-b border-wri-100 pb-2">
-                      <dt className="text-slate-600">Features / Parts</dt>
-                      <dd className="font-semibold text-slate-900">
+                    <div className="flex items-center justify-between border-b border-wri-surface pb-2">
+                      <dt className="text-wri-muted">Features / Parts</dt>
+                      <dd className="font-semibold text-wri-ink">
                         {result.afterStats.featureCount} feature / {result.afterStats.partCount} part
                         {result.afterStats.partCount !== 1 ? 's' : ''}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-slate-600">Vertices</dt>
-                      <dd className="font-semibold text-slate-900">
+                      <dt className="text-wri-muted">Vertices</dt>
+                      <dd className="font-semibold text-wri-ink">
                         {result.beforeStats.vertexCount.toLocaleString()} &rarr;{' '}
                         {result.afterStats.vertexCount.toLocaleString()}
                       </dd>
                     </div>
                   </dl>
 
-                  <div className="mt-4 rounded-xl bg-wri-50 p-3">
-                    <div className="mb-1 text-xs font-semibold text-wri-800">Clean ZIP Contents</div>
-                    <ul className="space-y-0.5 font-mono text-xs text-slate-700">
+                  <div className="mt-4 rounded-lg bg-wri-primary-light p-3">
+                    <div className="mb-1 text-xs font-bold text-wri-primary-dark">Clean ZIP Contents</div>
+                    <ul className="space-y-0.5 font-mono text-xs text-wri-body">
                       {result.zipFileList.map((f) => (
                         <li key={f}>{f}</li>
                       ))}
@@ -596,15 +636,15 @@ export default function App() {
                 </section>
 
                 {/* Cleaning Options */}
-                <section className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-                  <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-wri-700">
-                    <Settings2 className="h-4 w-4" />
+                <section className="rounded-xl border border-wri-border bg-white p-5 shadow-xs">
+                  <h3 className="mb-4 flex items-center gap-2 border-b border-wri-surface pb-2 text-xs font-bold uppercase tracking-wider text-wri-primary-dark">
+                    <Settings2 className="h-4 w-4 text-wri-primary" />
                     Cleaning Options
                   </h3>
 
                   <div className="space-y-4 text-sm">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      <label className="mb-1 block text-xs font-semibold text-wri-ink">
                         Output Shapefile Name (max {SAFE_STEM_MAX_OUTPUT_LENGTH} chars)
                       </label>
                       <input
@@ -612,31 +652,31 @@ export default function App() {
                         value={outputStem}
                         maxLength={SAFE_STEM_MAX_OUTPUT_LENGTH}
                         onChange={(e) => setOutputStem(e.target.value)}
-                        className="w-full rounded-lg border border-wri-300 px-3 py-1.5 font-mono text-xs focus:border-wri-700 focus:outline-none focus:ring-2 focus:ring-wri-200"
+                        className="w-full rounded-md border border-wri-border px-3 py-1.5 font-mono text-xs text-wri-ink focus:border-wri-primary focus:outline-none focus:ring-2 focus:ring-wri-primary/20"
                       />
-                      <div className="mt-1 flex justify-between text-[11px] text-slate-500">
+                      <div className="mt-1 flex justify-between text-[11px] text-wri-muted">
                         <span>Sanitized: {sanitizedPreviewStem}.zip</span>
-                        <span className={liveEstPath >= WINDOWS_MAX_PATH ? 'font-semibold text-red-600' : ''}>
+                        <span className={liveEstPath >= WINDOWS_MAX_PATH ? 'font-semibold text-wri-process' : ''}>
                           Path: {liveEstPath}/260
                         </span>
                       </div>
                     </div>
 
                     <div>
-                      <div className="mb-1 text-xs font-semibold text-slate-700">Output Coordinate System</div>
-                      <div className="rounded-lg border border-wri-200 bg-wri-50 px-2.5 py-1.5 text-xs font-medium text-wri-900">
+                      <div className="mb-1 text-xs font-semibold text-wri-ink">Output Coordinate System</div>
+                      <div className="rounded-md border border-wri-primary/25 bg-wri-primary-light px-2.5 py-1.5 text-xs font-semibold text-wri-primary-dark">
                         EPSG:3857 — Web Mercator Auxiliary Sphere (WRI Native)
                       </div>
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      <label className="mb-1 block text-xs font-semibold text-wri-ink">
                         Source CRS Override (if .prj is missing/wrong)
                       </label>
                       <select
                         value={sourceCrsOverride}
                         onChange={(e) => setSourceCrsOverride(e.target.value)}
-                        className="w-full rounded-lg border border-wri-300 bg-white px-2.5 py-1.5 text-xs focus:border-wri-700 focus:outline-none"
+                        className="w-full rounded-md border border-wri-border bg-white px-2.5 py-1.5 text-xs text-wri-ink focus:border-wri-primary focus:outline-none"
                       >
                         <option value="">Auto-detect from file</option>
                         {FALLBACK_CRS_CHOICES.map((c) => (
@@ -647,30 +687,30 @@ export default function App() {
                       </select>
                     </div>
 
-                    <label className="flex items-start gap-2.5 text-xs text-slate-700">
+                    <label className="flex items-start gap-2.5 text-xs text-wri-body">
                       <input
                         type="checkbox"
                         checked={mergeIntoSingleMultipart}
                         onChange={(e) => setMergeIntoSingleMultipart(e.target.checked)}
-                        className="mt-0.5 rounded border-wri-300 text-wri-700 focus:ring-wri-500"
+                        className="mt-0.5 rounded border-wri-border accent-wri-primary"
                       />
                       <span>
-                        <strong className="text-slate-900">Merge into 1 multipart feature</strong>
+                        <strong className="text-wri-ink">Merge into 1 multipart feature</strong>
                         <br />
                         Required for WRI v1 (otherwise features 2..N are dropped).
                       </span>
                     </label>
 
                     {result.geometryKind === 'polygon' && (
-                      <label className="flex items-start gap-2.5 text-xs text-slate-700">
+                      <label className="flex items-start gap-2.5 text-xs text-wri-body">
                         <input
                           type="checkbox"
                           checked={dissolveOverlappingPolygons}
                           onChange={(e) => setDissolveOverlappingPolygons(e.target.checked)}
-                          className="mt-0.5 rounded border-wri-300 text-wri-700 focus:ring-wri-500"
+                          className="mt-0.5 rounded border-wri-border accent-wri-primary"
                         />
                         <span>
-                          <strong className="text-slate-900">Dissolve overlapping polygon parts</strong>
+                          <strong className="text-wri-ink">Dissolve overlapping polygon parts</strong>
                           <br />
                           Unions self-overlapping or touching polygons cleanly.
                         </span>
@@ -679,13 +719,13 @@ export default function App() {
 
                     {result.geometryKind !== 'point' && (
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                        <label className="mb-1 block text-xs font-semibold text-wri-ink">
                           Vertex Simplification (for &gt;5,000 vertices)
                         </label>
                         <select
                           value={simplifyToleranceMeters}
                           onChange={(e) => setSimplifyToleranceMeters(Number(e.target.value))}
-                          className="w-full rounded-lg border border-wri-300 bg-white px-2.5 py-1.5 text-xs focus:border-wri-700 focus:outline-none"
+                          className="w-full rounded-md border border-wri-border bg-white px-2.5 py-1.5 text-xs text-wri-ink focus:border-wri-primary focus:outline-none"
                         >
                           {SIMPLIFY_PRESETS.map((p) => (
                             <option key={p.value} value={p.value}>
@@ -699,15 +739,15 @@ export default function App() {
                 </section>
 
                 {/* Compatible WRI Feature Categories */}
-                <section className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-                  <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-wri-700">
+                <section className="rounded-xl border border-wri-border bg-white p-5 shadow-xs">
+                  <h3 className="mb-3 border-b border-wri-surface pb-2 text-xs font-bold uppercase tracking-wider text-wri-primary-dark">
                     Compatible WRI Feature Types
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {result.compatibleCategories.map((cat) => (
                       <span
                         key={cat.name}
-                        className="rounded-lg border border-wri-200 bg-wri-50 px-2.5 py-1 text-xs font-medium text-wri-900"
+                        className="rounded-md border border-wri-primary/25 bg-wri-secondary-light px-2.5 py-1 text-xs font-semibold text-wri-primary-dark"
                       >
                         {cat.name}
                       </span>
@@ -719,34 +759,28 @@ export default function App() {
           </div>
         )}
 
-        {/* Empty-state explainer */}
+        {/* Empty-state feature cards */}
         {!result && !error && (
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-              <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-wri-950">
-                Fixes Filename &amp; ZIP Crashes
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            <div className="rounded-xl border border-wri-border border-t-4 border-t-wri-primary bg-white p-5 shadow-xs">
+              <h3 className="text-sm font-bold text-wri-primary-dark">Fixes Filename &amp; ZIP Crashes</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-wri-body">
                 Shortens long shapefile names that exceed Windows&apos; 260-char <code>MAX_PATH</code> on WRI&apos;s
                 ArcGIS Server, removes extra dots, flattens nested folders, strips <code>__MACOSX</code> &amp;{' '}
                 <code>.shp.xml</code>, and generates Esri <code>.sbn</code>/<code>.sbx</code> spatial indexes.
               </p>
             </div>
-            <div className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-              <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-wri-950">
-                Converts KML, KMZ &amp; GPX
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            <div className="rounded-xl border border-wri-border border-t-4 border-t-wri-accent bg-white p-5 shadow-xs">
+              <h3 className="text-sm font-bold text-wri-primary-dark">Converts KML, KMZ &amp; GPX</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-wri-body">
                 Upload field GPS tracks (<code>.gpx</code>), Google Earth files (<code>.kml</code> / <code>.kmz</code>),
                 or existing shapefiles and automatically convert them into clean 2D <code>EPSG:3857</code> WRI
                 shapefiles.
               </p>
             </div>
-            <div className="rounded-2xl border border-wri-200 bg-white p-5 shadow-sm">
-              <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-wri-950">
-                Verified for WRI v1 &amp; v2
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            <div className="rounded-xl border border-wri-border border-t-4 border-t-wri-primary-dark bg-white p-5 shadow-xs">
+              <h3 className="text-sm font-bold text-wri-primary-dark">Verified for WRI v1 &amp; v2</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-wri-body">
                 Repairs self-intersections, enforces Esri CW/CCW ring winding, merges multipart features, and verifies
                 every output <code>.zip</code> against both WRI v1 and WRI v2 upload rules before download.
               </p>
@@ -755,18 +789,43 @@ export default function App() {
         )}
       </main>
 
-      {/* Utah WRI Footer */}
-      <footer className="mt-10 border-t border-wri-200 bg-white py-5 text-xs text-slate-500">
+      {/* Utah WRI Deep Navy Footer */}
+      <footer className="mt-10 border-t-4 border-wri-accent bg-wri-primary-dark py-6 text-xs text-white/80">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-          <span>Utah&apos;s Watershed Restoration Initiative (WRI) — Utah Department of Natural Resources</span>
-          <div className="flex flex-wrap gap-4">
-            <a href="https://watershed.utah.gov" target="_blank" rel="noreferrer" className="hover:text-wri-800 hover:underline">
-              watershed.utah.gov
+          <span className="font-semibold text-white">
+            Utah&apos;s Watershed Restoration Initiative (WRI) — Utah Department of Natural Resources
+          </span>
+          <div className="flex flex-wrap gap-5">
+            <a
+              href="https://watershed.utah.gov/documents/"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-wri-accent hover:underline"
+            >
+              Documents
             </a>
-            <a href="https://wri.utah.gov/wri" target="_blank" rel="noreferrer" className="hover:text-wri-800 hover:underline">
+            <a
+              href="https://wri.utah.gov/wri"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-wri-accent hover:underline"
+            >
               WRI Database Portal
             </a>
-            <a href="https://www.utah.gov" target="_blank" rel="noreferrer" className="hover:text-wri-800 hover:underline">
+            <a
+              href="https://wildlife.utah.gov/"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-wri-accent hover:underline"
+            >
+              Utah DWR
+            </a>
+            <a
+              href="https://www.utah.gov"
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-wri-accent hover:underline"
+            >
               Utah.gov
             </a>
           </div>
